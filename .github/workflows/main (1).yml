@@ -1,0 +1,29 @@
+name: Build the game
+
+on:
+  workflow_dispatch:
+jobs:
+  BuildCaches:
+    name: Mobile
+    permissions: write-all
+    uses: ./.github/workflows/dependencies.yml
+    with:
+      os: macos-latest
+      CACHE_NAME: H-Slice.mobile-cache
+      setupScript: sh ./setup/mobile.sh
+
+  BuildMobile:
+    name: Android
+    needs: BuildCaches
+    permissions: write-all
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+    with:
+      name: Android
+      os: macos-15
+      buildArgs: "android"
+      exportPath: android
+      artifactName: Threadripper_android
+      artifactPath: "export/release/android/bin/app/build/outputs/apk/release/*.apk"
+      cachePath: H-Slice.build-android
+      cacheLibrariesPath: H-Slice.mobile-cache
