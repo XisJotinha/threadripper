@@ -19,7 +19,15 @@ jobs:
           {
             haxelib setup ~/haxelib
             haxelib --global install hmm --quiet
+            # o hxcpp fixado falha no haxelib: tira do hmm e clona com git
+            jq 'del(.dependencies[] | select(.name=="hxcpp"))' hmm.json > hmm.tmp && mv hmm.tmp hmm.json
             haxelib --global run hmm install
+            rm -rf .haxelib/hxcpp/git
+            mkdir -p .haxelib/hxcpp
+            git clone https://github.com/FunkinCrew/hxcpp .haxelib/hxcpp/git
+            git -C .haxelib/hxcpp/git fetch origin 88242477c3e9ab6e0e0712df7503375d7f0c0b59
+            git -C .haxelib/hxcpp/git checkout 88242477c3e9ab6e0e0712df7503375d7f0c0b59
+            printf git > .haxelib/hxcpp/.current
             git -C .haxelib/lime/git submodule update --init --recursive
             (cd .haxelib/hxcpp/git/tools/hxcpp && haxe compile.hxml)
           } 2>&1 | tee libs.log
